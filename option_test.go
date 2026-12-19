@@ -334,6 +334,29 @@ func TestOptionUnmarshalJSON(t *testing.T) {
 	is.Error(err)
 }
 
+func TestOptionUnmarshalJSONReuse(t *testing.T) {
+	is := assert.New(t)
+	type pair struct{ X, Y int }
+	opt := Some(pair{X: 1, Y: 2})
+
+	// A type error can leave a partially decoded struct.
+	err := json.Unmarshal([]byte(`{"X":3,"Y":"bad"}`), &opt)
+	is.Error(err)
+	is.Equal(Some(pair{X: 1, Y: 2}), opt)
+
+	err = json.Unmarshal([]byte(`{"X":4}`), &opt)
+	is.NoError(err)
+	is.Equal(Some(pair{X: 4}), opt)
+
+	err = json.Unmarshal([]byte(`null`), &opt)
+	is.NoError(err)
+	is.Equal(None[pair](), opt)
+
+	err = json.Unmarshal([]byte(`{"X":5,"Y":"bad"}`), &opt)
+	is.Error(err)
+	is.Equal(None[pair](), opt)
+}
+
 func TestRoundtripJSONPerson(t *testing.T) {
 	is := assert.New(t)
 
