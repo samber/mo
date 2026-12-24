@@ -277,6 +277,10 @@ func (o Option[T]) MarshalBinary() ([]byte, error) {
 	if !o.isPresent {
 		return []byte{0}, nil
 	}
+	// gob panics on a top-level nil pointer. Some(nil) is distinct from None.
+	if v := reflect.ValueOf(o.value); v.Kind() == reflect.Ptr && v.IsNil() {
+		return nil, errors.New("Option[T].MarshalBinary: cannot encode a nil pointer")
+	}
 
 	var buf bytes.Buffer
 	buf.WriteByte(1)
