@@ -19,6 +19,8 @@ func TestMap(t *testing.T) {
     errRes := Map[int, string](func(i int) string { return "x" })(mo.Err[int](errors.New("boom")))
     _, err = errRes.Get()
     is.Error(err)
+
+    is.True(Map[int, string](func(i int) string { return "x" })(mo.Err[int](nil)).IsError())
 }
 
 func TestFlatMap(t *testing.T) {
@@ -32,6 +34,8 @@ func TestFlatMap(t *testing.T) {
     errRes := FlatMap[int, string](func(i int) mo.Result[string] { return mo.Ok("k") })(mo.Err[int](errors.New("boom")))
     _, err = errRes.Get()
     is.Error(err)
+
+    is.True(FlatMap[int, string](func(i int) mo.Result[string] { return mo.Ok("k") })(mo.Err[int](nil)).IsError())
 }
 
 func TestMatch(t *testing.T) {
@@ -45,6 +49,7 @@ func TestMatch(t *testing.T) {
     v2, err2 := m(mo.Err[int](errors.New("boom"))).Get()
     is.NoError(err2)
     is.Equal("n", v2)
+    is.Equal(mo.Ok("n"), m(mo.Err[int](nil)))
 }
 
 func TestFlatMatch(t *testing.T) {
@@ -58,4 +63,5 @@ func TestFlatMatch(t *testing.T) {
     v2, err2 := fm(mo.Err[int](errors.New("boom"))).Get()
     is.NoError(err2)
     is.Equal("n", v2)
+    is.Equal(mo.Ok("n"), fm(mo.Err[int](nil)))
 }

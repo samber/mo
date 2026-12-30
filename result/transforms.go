@@ -12,24 +12,22 @@ import (
 // Map returns a new `mo.Result` wrapping the result of applying `f` to the value of result, if present, and None otherwise.
 func Map[I any, O any](f func(I) O) func(result mo.Result[I]) mo.Result[O] {
 	return func(result mo.Result[I]) mo.Result[O] {
-		val, err := result.Get()
-		if err == nil {
-			return mo.Ok(f(val))
+		if result.IsOk() {
+			return mo.Ok(f(result.MustGet()))
 		}
 
-		return mo.Err[O](err)
+		return mo.Err[O](result.Error())
 	}
 }
 
 // FlatMap returns the result of applying `f` to the value of result, if present, and None otherwise.
 func FlatMap[I any, O any](f func(I) mo.Result[O]) func(result mo.Result[I]) mo.Result[O] {
 	return func(result mo.Result[I]) mo.Result[O] {
-		val, err := result.Get()
-		if err == nil {
-			return f(val)
+		if result.IsOk() {
+			return f(result.MustGet())
 		}
 
-		return mo.Err[O](err)
+		return mo.Err[O](result.Error())
 	}
 }
 
@@ -37,9 +35,8 @@ func FlatMap[I any, O any](f func(I) mo.Result[O]) func(result mo.Result[I]) mo.
 // or from the result of calling `onError` if absent.
 func Match[I any, O any](onValue func(I) (O, error), onError func() (O, error)) func(result mo.Result[I]) mo.Result[O] {
 	return func(result mo.Result[I]) mo.Result[O] {
-		val, err := result.Get()
-		if err == nil {
-			return mo.TupleToResult(onValue(val))
+		if result.IsOk() {
+			return mo.TupleToResult(onValue(result.MustGet()))
 		}
 
 		return mo.TupleToResult(onError())
@@ -50,9 +47,8 @@ func Match[I any, O any](onValue func(I) (O, error), onError func() (O, error)) 
 // or the result of `onError` if absent.
 func FlatMatch[I any, O any](onValue func(I) mo.Result[O], onError func() mo.Result[O]) func(result mo.Result[I]) mo.Result[O] {
 	return func(result mo.Result[I]) mo.Result[O] {
-		val, err := result.Get()
-		if err == nil {
-			return onValue(val)
+		if result.IsOk() {
+			return onValue(result.MustGet())
 		}
 
 		return onError()
