@@ -421,6 +421,18 @@ func TestOptionUnmarshalText(t *testing.T) {
 	is.Nil(err7)
 }
 
+func TestOptionMarshalBinaryNilPointer(t *testing.T) {
+	var ptr *int
+	_, err := Some(ptr).MarshalBinary()
+	assert.Error(t, err)
+	_, err = Some[any](ptr).MarshalBinary()
+	assert.Error(t, err)
+
+	data, err := None[*int]().MarshalBinary()
+	assert.NoError(t, err)
+	assert.Equal(t, []byte{0}, data)
+}
+
 func TestOptionMarshalBinary(t *testing.T) {
 	is := assert.New(t)
 
